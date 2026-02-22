@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2C1810">
+<title>Rooted — Family Traditions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bark: #2C1810;
+  --bark-light: #3D2A1E;
+  --warm: #F5EDE4;
+  --cream: #FFFBF7;
+  --sand: #E8E0D8;
+  --sage: #8A7A6A;
+  --terracotta: #E07A5F;
+  --forest: #3D7C47;
+  --gold: #C17A2F;
+  --berry: #B5485F;
+  --sky: #4A7FB5;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(44,24,16,0.08);
+  --shadow-lg: 0 8px 32px rgba(44,24,16,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Source Sans 3', -apple-system, sans-serif;
+  background: var(--warm);
+  color: var(--bark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== SPLASH SCREEN ===== */
+.splash {
+  position: fixed; inset:0; z-index:9999;
+  background: linear-gradient(160deg, #2C1810 0%, #4A2E1C 40%, #6B3D24 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.6s, transform 0.6s;
+}
+.splash.hide { opacity:0; transform: scale(1.05); pointer-events: none; }
+.splash-icon { font-size: 72px; margin-bottom: 24px; animation: growIn 0.8s ease-out; }
+.splash h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px; font-weight: 800; color: #fff;
+  letter-spacing: -0.5px; animation: fadeUp 0.8s ease-out 0.2s both;
+}
+.splash p {
+  color: rgba(255,255,255,0.6); font-size: 15px; margin-top: 8px;
+  font-weight: 300; letter-spacing: 0.15em; text-transform: uppercase;
+  animation: fadeUp 0.8s ease-out 0.4s both;
+}
+.splash-start {
+  margin-top: 48px; padding: 16px 48px; border-radius: 50px;
+  background: var(--terracotta); color: #fff; border: none;
+  font-family: 'Source Sans 3', sans-serif; font-size: 16px; font-weight: 600;
+  cursor: pointer; animation: fadeUp 0.8s ease-out 0.6s both;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.splash-start:active { transform: scale(0.96); }
+
+@keyframes growIn { from { transform: scale(0.5); opacity:0; } to { transform: scale(1); opacity:1; } }
+@keyframes fadeUp { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+/* ===== APP SHELL ===== */
+.app { display: none; padding-bottom: 80px; }
+.app.show { display: block; animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(160deg, #2C1810, #4A2E1C);
+  padding: 48px 20px 28px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.header::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 24px;
+  background: var(--warm); border-radius: 24px 24px 0 0;
+}
+.header-brand {
+  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--terracotta); font-weight: 600; margin-bottom: 6px;
+}
+.header h1 {
+  font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 800;
+  color: #fff; line-height: 1.2;
+}
+.header-sub { color: rgba(255,255,255,0.5); font-size: 13px; margin-top: 4px; font-weight: 300; }
+
+/* ===== TABS ===== */
+.tab-bar {
+  display: flex; gap: 4px; padding: 4px;
+  background: #fff; border-radius: 14px;
+  margin: 16px 16px 0; box-shadow: var(--shadow);
+  position: sticky; top: 8px; z-index: 100;
+}
+.tab-btn {
+  flex: 1; padding: 10px 4px; border: none; border-radius: 10px;
+  background: transparent; font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px; font-weight: 600; color: var(--sage); cursor: pointer;
+  transition: all 0.25s; white-space: nowrap;
+}
+.tab-btn.active { background: var(--bark); color: #fff; box-shadow: 0 2px 8px rgba(44,24,16,0.2); }
+.tab-btn span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+/* ===== TAB PANELS ===== */
+.panel { display: none; padding: 20px 16px; }
+.panel.active { display: block; animation: fadeIn 0.3s; }
+
+/* ===== SECTION TITLES ===== */
+.section-title {
+  font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+  margin-bottom: 4px;
+}
+.section-sub { color: var(--sage); font-size: 14px; margin-bottom: 20px; }
+
+/* ===== CATEGORY PILLS ===== */
+.pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pill {
+  padding: 8px 16px; border-radius: 50px; border: 1.5px solid var(--sand);
+  background: transparent; font-family: 'Source Sans 3', sans-serif;
+  font-size: 13px; font-weight: 600; color: var(--sage); cursor: pointer;
+  white-space: nowrap; transition: all 0.25s; flex-shrink: 0;
+}
+.pill.active { border-color: var(--bark); background: var(--bark); color: #fff; }
+
+/* ===== TRADITION CARDS ===== */
+.card-grid { display: grid; gap: 14px; }
+.card {
+  background: #fff; border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); transition: all 0.3s; cursor: pointer;
+  border: 2px solid transparent; position: relative;
+}
+.card:active { transform: scale(0.98); }
+.card.selected { border-color: var(--terracotta); background: #FEF7F4; }
+.card-check {
+  position: absolute; top: 14px; right: 14px; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--sand); display: flex;
+  align-items: center; justify-content: center; font-size: 14px;
+  transition: all 0.25s; color: transparent;
+}
+.card.selected .card-check { background: var(--terracotta); color: #fff; }
+.card-icon { font-size: 28px; margin-bottom: 8px; }
+.card-cat {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 6px; display: inline-block;
+  padding: 3px 8px; border-radius: 4px;
+}
+.card h3 {
+  font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+  line-height: 1.25; margin-bottom: 8px; padding-right: 32px;
+}
+.card-desc { font-size: 14px; color: var(--sage); line-height: 1.6; margin-bottom: 14px; }
+.card-tip {
+  background: var(--warm); border-radius: var(--radius-sm); padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.card-tip-label { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.card-tip p { font-size: 13px; color: #5C4A3A; line-height: 1.5; }
+.card-ages { font-size: 12px; color: var(--sage); }
+
+.card-scores {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 12px;
+  padding-top: 12px; border-top: 1px solid var(--warm);
+}
+.score-row { display: flex; align-items: center; gap: 8px; }
+.score-label { font-size: 11px; color: var(--sage); min-width: 52px; }
+.dots { display: flex; gap: 3px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); transition: background 0.3s; }
+.dot.filled { background: var(--terracotta); }
+.dot.filled.culture { background: var(--berry); }
+.dot.filled.fun { background: var(--forest); }
+.dot.filled.structure { background: var(--gold); }
+
+/* ===== MY PLAN PANEL ===== */
+.plan-empty { text-align: center; padding: 60px 20px; }
+.plan-empty-icon { font-size: 56px; margin-bottom: 16px; }
+.plan-empty h2 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; }
+.plan-empty p { color: var(--sage); font-size: 14px; line-height: 1.6; }
+
+.plan-group { margin-bottom: 28px; }
+.plan-group-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.plan-group-header span { font-size: 18px; }
+.plan-group-header h3 { font-family: 'Playfair Display', serif; font-size: 18px; }
+
+.plan-item {
+  background: #fff; border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  display: flex; align-items: flex-start; gap: 12px;
+  border-left: 4px solid var(--terracotta);
+}
+.plan-item-content { flex: 1; }
+.plan-item h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.plan-item p { font-size: 13px; color: var(--sage); line-height: 1.5; }
+.plan-item-freq {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--forest); margin-top: 6px;
+  display: inline-block; padding: 2px 8px; background: #EDF7EF; border-radius: 4px;
+}
+.plan-remove {
+  background: none; border: none; color: var(--sand); font-size: 20px;
+  cursor: pointer; padding: 4px; flex-shrink: 0; transition: color 0.2s;
+}
+.plan-remove:hover { color: var(--berry); }
+
+/* ===== CALENDAR PANEL ===== */
+.cal-month { margin-bottom: 24px; }
+.cal-month-header {
+  font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+  padding: 12px 16px; background: #fff; border-radius: var(--radius-sm);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--shadow);
+}
+.cal-event {
+  padding: 12px 16px; background: var(--cream); border-radius: 8px;
+  margin-bottom: 6px; display: flex; align-items: center; gap: 12px;
+  border-left: 3px solid var(--terracotta);
+}
+.cal-event-icon { font-size: 20px; }
+.cal-event-text h4 { font-size: 14px; font-weight: 600; }
+.cal-event-text p { font-size: 12px; color: var(--sage); }
+.cal-no-events { padding: 8px 16px; font-size: 13px; color: var(--sage); font-style: italic; }
+
+/* ===== ADD CUSTOM ===== */
+.custom-form { background: #fff; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+.form-group { margin-bottom: 18px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--bark); margin-bottom: 6px; display: block; }
+.form-input, .form-textarea, .form-select {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--sand);
+  border-radius: var(--radius-sm); font-family: 'Source Sans 3', sans-serif;
+  font-size: 15px; color: var(--bark); background: var(--cream);
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: var(--terracotta); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-btn {
+  width: 100%; padding: 14px; border: none; border-radius: 50px;
+  background: var(--bark); color: #fff; font-family: 'Source Sans 3', sans-serif;
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.form-btn:active { transform: scale(0.97); }
+
+/* ===== STATS PANEL ===== */
+.stat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.stat-card {
+  background: #fff; border-radius: var(--radius); padding: 20px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-num { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 800; }
+.stat-label { font-size: 12px; color: var(--sage); margin-top: 4px; }
+.stat-bar-group { margin-bottom: 20px; }
+.stat-bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.stat-bar { height: 8px; background: var(--sand); border-radius: 4px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease-out; }
+
+.quote-box {
+  background: linear-gradient(135deg, #FEF0EC, #FCEEF1);
+  border-radius: var(--radius); padding: 28px; text-align: center; margin-top: 24px;
+}
+.quote-box-icon { font-size: 28px; margin-bottom: 10px; }
+.quote-box p { font-size: 15px; color: #5C4A3A; line-height: 1.7; font-style: italic; }
+.quote-box cite { display: block; margin-top: 10px; font-size: 12px; color: var(--sage); font-style: normal; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: #fff; border-top: 1px solid var(--sand);
+  display: flex; padding: 8px 0; padding-bottom: max(8px, env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06); z-index: 200;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; padding: 6px 0; background: none; border: none;
+  font-family: 'Source Sans 3', sans-serif; font-size: 10px; font-weight: 600;
+  color: var(--sage); cursor: pointer; transition: color 0.2s;
+}
+.nav-btn.active { color: var(--terracotta); }
+.nav-btn span { font-size: 22px; }
+.nav-badge {
+  background: var(--terracotta); color: #fff; font-size: 9px; font-weight: 700;
+  padding: 1px 6px; border-radius: 10px; min-width: 16px; text-align: center;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bark); color: #fff; padding: 12px 24px; border-radius: 50px;
+  font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.3s;
+  z-index: 300; white-space: nowrap; box-shadow: var(--shadow-lg);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 600px) {
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 900px) {
+  body { max-width: 480px; margin: 0 auto; box-shadow: var(--shadow-lg); min-height: 100vh; }
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-icon">🌳</div>
+  <h1>Rooted</h1>
+  <p>Family Traditions</p>
+  <button class="splash-start" onclick="startApp()">Get Started</button>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">🌳 Rooted</div>
+    <h1>Family Traditions</h1>
+    <div class="header-sub">Build. Track. Pass Down.</div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <!-- Panels injected by JS -->
+  <div id="panels"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const TRADITIONS = [
+  // DAILY/WEEKLY
+  { id:1, cat:"daily", icon:"🌅", title:"Morning High-Fives", desc:"Start every day with a family high-five circle before anyone leaves the house. Quick, physical, sets the tone.", tip:"Let the boys take turns inventing the handshake each week.", ages:"Perfect for 4 & 7", freq:"Daily", bond:5,culture:1,fun:4,structure:5 },
+  { id:2, cat:"daily", icon:"🍜", title:"Sunday Phở Day", desc:"Cook phở together every Sunday. The 7-year-old preps herbs, the 4-year-old tears basil. Share family stories while the broth simmers.", tip:"Start a family recipe book where the boys draw the ingredients.", ages:"Grows with them", freq:"Weekly", bond:5,culture:5,fun:4,structure:4 },
+  { id:3, cat:"daily", icon:"📖", title:"Rose, Thorn, Bud", desc:"At bedtime, each person shares their rose (best moment), thorn (hardest part), and bud (what they look forward to tomorrow).", tip:"Keep a small journal — re-read entries together on New Year's Eve.", ages:"4-year-old may need prompts", freq:"Daily", bond:5,culture:2,fun:3,structure:5 },
+  { id:4, cat:"daily", icon:"🎲", title:"Friday Game Night", desc:"Every Friday, unplug and play together. Rotate who picks the game — cards, board games, building challenges, outdoor games.", tip:"Create a family trophy (a painted rock!) that the winner holds until next Friday.", ages:"Mix easy & harder games", freq:"Weekly", bond:5,culture:1,fun:5,structure:4 },
+  { id:5, cat:"daily", icon:"🚶", title:"Family Walk & Talk", desc:"A weekly neighborhood walk with fun questions: 'If you could have any superpower...' or 'What would you build with a million LEGOs?'", tip:"Bring a bag to collect treasures — rocks, leaves, pinecones. Display them at home.", ages:"Keep it short for the 4-year-old", freq:"Weekly", bond:5,culture:1,fun:4,structure:3 },
+
+  // SEASONAL
+  { id:6, cat:"seasonal", icon:"🧧", title:"Tết Celebration Week", desc:"Decorate with hoa mai/hoa đào, cook bánh chưng together, give lì xì. Teach the boys to say Chúc Mừng Năm Mới.", tip:"Create a family Tết countdown calendar with daily activities the week before.", ages:"Build complexity each year", freq:"Annual — January/February", bond:5,culture:5,fun:5,structure:3 },
+  { id:7, cat:"seasonal", icon:"🏕️", title:"Summer Adventure Week", desc:"One week each summer dedicated to daily adventures — hiking, beach, camping, or exploring a new town. No screens allowed.", tip:"Give each boy a disposable camera to document their own perspective.", ages:"Plan mix of active & chill days", freq:"Annual — Summer", bond:5,culture:1,fun:5,structure:2 },
+  { id:8, cat:"seasonal", icon:"🍂", title:"Autumn Gratitude Jar", desc:"From September through Thanksgiving, everyone adds notes about what they're grateful for. Read them all aloud at Thanksgiving dinner.", tip:"Use different colored paper for each family member.", ages:"4-year-old can draw pictures", freq:"Seasonal — Fall", bond:4,culture:2,fun:3,structure:3 },
+  { id:9, cat:"seasonal", icon:"🎄", title:"12 Days of Family Christmas", desc:"12 pre-planned family activities in December: baking, driving to see lights, movie night, pajama day, giving to charity.", tip:"Wrap each day's activity as a mystery envelope they open each morning.", ages:"Let boys pick 3 of the 12 activities", freq:"Annual — December", bond:5,culture:2,fun:5,structure:4 },
+  { id:10, cat:"seasonal", icon:"🌸", title:"Spring Planting Day", desc:"Each family member plants something each spring. Watch them grow together. The boys own their own plants.", tip:"Take a photo with your plant each month to see growth side by side.", ages:"Sunflowers are great for kids", freq:"Annual — Spring", bond:3,culture:2,fun:4,structure:3 },
+
+  // MILESTONES
+  { id:11, cat:"milestone", icon:"🎂", title:"Birthday Interview", desc:"Every birthday, ask the same questions: favorite color, best friend, what they want to be, funniest memory. Record or write answers.", tip:"Film it. Compile into a video montage for their 18th birthday.", ages:"Start now — treasure forever", freq:"Annual per child", bond:5,culture:3,fun:4,structure:4 },
+  { id:12, cat:"milestone", icon:"📏", title:"Growth Wall", desc:"Mark each child's height on a dedicated board on every birthday and first day of school. Include date and a fun fact about them.", tip:"Use a removable wooden board so you can take it if you move.", ages:"The earlier you start, the better", freq:"Twice yearly", bond:4,culture:1,fun:3,structure:5 },
+  { id:13, cat:"milestone", icon:"✉️", title:"Letters to the Future", desc:"On each birthday, Mom and Dad write a letter about who the child is now, what made you proud, your hopes. Seal it. Give at 18.", tip:"Store in a fireproof box. This becomes priceless.", ages:"Parents write; kids draw self-portraits", freq:"Annual per child", bond:5,culture:4,fun:2,structure:3 },
+  { id:14, cat:"milestone", icon:"🏆", title:"Achievement Dinner", desc:"When someone achieves something meaningful — lost a tooth, rode a bike, closed a deal — celebrate with their favorite meal.", tip:"Keep an Achievement Wall in the kitchen with photos and notes.", ages:"Celebrate big AND small wins", freq:"As they happen", bond:5,culture:2,fun:5,structure:3 },
+  { id:15, cat:"milestone", icon:"🗺️", title:"First Day of School Series", desc:"Same spot, same sign format every year: grade, age, what they want to be, favorite thing. Watch the transformation.", tip:"Create a framed photo wall that grows each year.", ages:"Start with pre-K!", freq:"Annual", bond:3,culture:1,fun:3,structure:5 },
+
+  // CULTURAL
+  { id:16, cat:"cultural", icon:"👴", title:"Ancestor Story Nights", desc:"Once a month, share a story about grandparents, great-grandparents, family history. Where did the family come from? What did they overcome?", tip:"Create a simple family tree poster the boys help illustrate and update.", ages:"Keep stories vivid and age-appropriate", freq:"Monthly", bond:5,culture:5,fun:3,structure:3 },
+  { id:17, cat:"cultural", icon:"🥢", title:"Cultural Cooking Nights", desc:"Monthly cooking night exploring Vietnamese dishes — spring rolls, bánh mì, chè — teaching about ingredients, techniques, and stories.", tip:"Pair each dish with a photo or story from Vietnam. Build a family cookbook.", ages:"Simple tasks for 4, more for 7", freq:"Monthly", bond:5,culture:5,fun:4,structure:3 },
+  { id:18, cat:"cultural", icon:"🏮", title:"Tết Trung Thu", desc:"Mid-Autumn Festival — celebrate with mooncakes, lanterns, and the story of Chú Cuội. Make lanterns and do an evening walk.", tip:"Invite neighborhood kids to join — share your culture proudly.", ages:"Magical for young kids", freq:"Annual — September", bond:4,culture:5,fun:5,structure:2 },
+  { id:19, cat:"cultural", icon:"🙏", title:"Gratitude & Respect Rituals", desc:"Teach the boys to greet elders properly, express gratitude before meals, respect teachers and family. Daily moments that build character.", tip:"Practice Vietnamese greetings: Chào ông/bà, Con cảm ơn.", ages:"Model it — they'll mirror you", freq:"Daily", bond:4,culture:5,fun:2,structure:5 },
+  { id:20, cat:"cultural", icon:"📸", title:"Annual Family Portrait", desc:"Once a year — same month — take a formal family photo. Dress up. Make it an event. Decades later, this becomes incredible.", tip:"Áo dài for Tết portraits creates a stunning cultural touchpoint.", ages:"Timeless at any age", freq:"Annual", bond:4,culture:4,fun:3,structure:4 },
+];
+
+const CATS = {
+  daily:    { label:"Daily & Weekly", color:"#E07A5F", bg:"#FEF0EC", emoji:"☀️" },
+  seasonal: { label:"Seasonal & Holiday", color:"#3D7C47", bg:"#EDF7EF", emoji:"🍂" },
+  milestone:{ label:"Milestones", color:"#C17A2F", bg:"#FDF5E8", emoji:"⭐" },
+  cultural: { label:"Cultural & Heritage", color:"#B5485F", bg:"#FCEEF1", emoji:"🏮" },
+};
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTH_EMOJIS = ["❄️","💕","🍀","🌸","🌺","☀️","🌊","🏖️","🍂","🎃","🦃","🎄"];
+
+const SCORE_KEYS = [
+  { key:"bond", label:"Bond", cls:"" },
+  { key:"culture", label:"Culture", cls:"culture" },
+  { key:"fun", label:"Fun", cls:"fun" },
+  { key:"structure", label:"Structure", cls:"structure" },
+];
+
+// ===== STATE =====
+let selected = new Set(JSON.parse(localStorage.getItem("rooted_selected")||"[]"));
+let customs = JSON.parse(localStorage.getItem("rooted_customs")||"[]");
+let activeTab = "discover";
+let activeCat = "all";
+
+function saveState() {
+  localStorage.setItem("rooted_selected", JSON.stringify([...selected]));
+  localStorage.setItem("rooted_customs", JSON.stringify(customs));
+}
+
+// ===== TABS CONFIG =====
+const TABS = [
+  { id:"discover", icon:"🔍", label:"Discover" },
+  { id:"plan",     icon:"📋", label:"My Plan" },
+  { id:"calendar", icon:"📅", label:"Calendar" },
+  { id:"create",   icon:"✨", label:"Create" },
+  { id:"insights", icon:"📊", label:"Insights" },
+];
+
+// ===== RENDERING =====
+function allTraditions() {
+  return [...TRADITIONS, ...customs];
+}
+
+function render() {
+  renderNav();
+  renderPanels();
+}
+
+function renderNav() {
+  const nav = document.getElementById("bottomNav");
+  nav.innerHTML = TABS.map(t => {
+    const badge = t.id === "plan" ? `<div class="nav-badge">${selected.size}</div>` : "";
+    return `<button class="nav-btn ${activeTab===t.id?'active':''}" onclick="switchTab('${t.id}')">
+      <span>${t.icon}</span>${badge}${t.label}
+    </button>`;
+  }).join("");
+}
+
+function renderPanels() {
+  const panels = document.getElementById("panels");
+  panels.innerHTML = `
+    <div class="panel ${activeTab==='discover'?'active':''}">${renderDiscover()}</div>
+    <div class="panel ${activeTab==='plan'?'active':''}">${renderPlan()}</div>
+    <div class="panel ${activeTab==='calendar'?'active':''}">${renderCalendar()}</div>
+    <div class="panel ${activeTab==='create'?'active':''}">${renderCreate()}</div>
+    <div class="panel ${activeTab==='insights'?'active':''}">${renderInsights()}</div>
+  `;
+}
+
+function renderDiscover() {
+  const all = allTraditions();
+  const filtered = activeCat === "all" ? all : all.filter(t => t.cat === activeCat);
+  return `
+    <div class="section-title">Discover Traditions</div>
+    <div class="section-sub">Tap any card to add it to your family plan</div>
+    <div class="pills">
+      <button class="pill ${activeCat==='all'?'active':''}" onclick="setCat('all')">All (${all.length})</button>
+      ${Object.entries(CATS).map(([k,v]) => {
+        const count = all.filter(t=>t.cat===k).length;
+        return `<button class="pill ${activeCat===k?'active':''}" onclick="setCat('${k}')">${v.emoji} ${v.label} (${count})</button>`;
+      }).join("")}
+    </div>
+    <div class="card-grid">
+      ${filtered.map(t => renderCard(t)).join("")}
+    </div>
+  `;
+}
+
+function renderCard(t) {
+  const c = CATS[t.cat] || { label:"Custom", color:"#4A7FB5", bg:"#EBF2F8" };
+  const sel = selected.has(t.id);
+  return `<div class="card ${sel?'selected':''}" onclick="toggleSelect(${typeof t.id==='string'?`'${t.id}'`:t.id})">
+    <div class="card-check">${sel?'✓':'○'}</div>
+    <div class="card-icon">${t.icon}</div>
+    <div class="card-cat" style="background:${c.bg};color:${c.color}">${c.label}</div>
+    <h3>${t.title}</h3>
+    <div class="card-desc">${t.desc}</div>
+    ${t.tip ? `<div class="card-tip"><div class="card-tip-label">💡 Tip</div><p>${t.tip}</p></div>` : ''}
+    <div class="card-ages">🧒 ${t.ages || 'All ages'}</div>
+    <div class="card-scores">
+      ${SCORE_KEYS.map(s => `<div class="score-row">
+        <span class="score-label">${s.label}</span>
+        <div class="dots">${[1,2,3,4,5].map(i => `<div class="dot ${i<=t[s.key]?'filled '+s.cls:''}"></div>`).join("")}</div>
+      </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderPlan() {
+  const sel = allTraditions().filter(t => selected.has(t.id));
+  if (sel.length === 0) {
+    return `<div class="plan-empty">
+      <div class="plan-empty-icon">🌱</div>
+      <h2>Your plan is empty</h2>
+      <p>Head to Discover and tap traditions to build your family's plan. Start with 3–5 that feel right.</p>
+    </div>`;
+  }
+  const groups = {};
+  sel.forEach(t => { if (!groups[t.cat]) groups[t.cat] = []; groups[t.cat].push(t); });
+  return `
+    <div class="section-title">Your Family Plan</div>
+    <div class="section-sub">${sel.length} tradition${sel.length>1?'s':''} selected</div>
+    ${Object.entries(groups).map(([k,items]) => {
+      const c = CATS[k] || { label:"Custom", emoji:"✨", color:"#4A7FB5" };
+      return `<div class="plan-group">
+        <div class="plan-group-header"><span>${c.emoji}</span><h3 style="color:${c.color}">${c.label}</h3></div>
+        ${items.map(t => `<div class="plan-item" style="border-left-color:${c.color}">
+          <div class="plan-item-content">
+            <h4>${t.icon} ${t.title}</h4>
+            <p>${t.desc}</p>
+            ${t.freq ? `<div class="plan-item-freq">${t.freq}</div>` : ''}
+          </div>
+          <button class="plan-remove" onclick="event.stopPropagation();toggleSelect(${typeof t.id==='string'?`'${t.id}'`:t.id})">✕</button>
+        </div>`).join("")}
+      </div>`;
+    }).join("")}
+    <div class="quote-box">
+      <div class="quote-box-icon">❤️</div>
+      <p>"The best traditions aren't the grandest — they're the ones your kids will tell their kids about."</p>
+    </div>
+  `;
+}
+
+function renderCalendar() {
+  const sel = allTraditions().filter(t => selected.has(t.id));
+  const recurring = sel.filter(t => t.freq && (t.freq.includes("Daily")||t.freq.includes("Weekly")||t.freq.includes("Monthly")));
+  const monthMap = {};
+  MONTHS.forEach((m,i) => monthMap[i] = []);
+
+  // assign traditions to months based on freq
+  sel.forEach(t => {
+    if (!t.freq) return;
+    const f = t.freq.toLowerCase();
+    if (f.includes("daily")||f.includes("weekly")||f.includes("monthly")) {
+      // spread across all months
+      for (let i=0;i<12;i++) monthMap[i].push(t);
+    } else if (f.includes("january")||f.includes("february")) monthMap[0].push(t), monthMap[1].push(t);
+    else if (f.includes("spring")) monthMap[2].push(t), monthMap[3].push(t), monthMap[4].push(t);
+    else if (f.includes("summer")) monthMap[5].push(t), monthMap[6].push(t), monthMap[7].push(t);
+    else if (f.includes("fall")||f.includes("september")) monthMap[8].push(t), monthMap[9].push(t);
+    else if (f.includes("november")||f.includes("thanksgiving")) monthMap[10].push(t);
+    else if (f.includes("december")) monthMap[11].push(t);
+    else { for (let i=0;i<12;i++) monthMap[i].push(t); }
+  });
+
+  if (sel.length === 0) {
+    return `<div class="plan-empty">
+      <div class="plan-empty-icon">📅</div>
+      <h2>No traditions yet</h2>
+      <p>Select traditions in Discover to see them on your yearly calendar.</p>
+    </div>`;
+  }
+
+  return `
+    <div class="section-title">Yearly Calendar</div>
+    <div class="section-sub">Your traditions mapped across the year</div>
+    ${MONTHS.map((m,i) => {
+      const items = monthMap[i] || [];
+      // deduplicate
+      const seen = new Set();
+      const unique = items.filter(t => { if (seen.has(t.id)) return false; seen.add(t.id); return true; });
+      return `<div class="cal-month">
+        <div class="cal-month-header"><span>${MONTH_EMOJIS[i]}</span> ${m}</div>
+        ${unique.length === 0 ? '<div class="cal-no-events">No traditions this month</div>' :
+          unique.map(t => `<div class="cal-event">
+            <div class="cal-event-icon">${t.icon}</div>
+            <div class="cal-event-text"><h4>${t.title}</h4><p>${t.freq||''}</p></div>
+          </div>`).join("")}
+      </div>`;
+    }).join("")}
+  `;
+}
+
+function renderCreate() {
+  return `
+    <div class="section-title">Create Your Own</div>
+    <div class="section-sub">Add a custom tradition unique to your family</div>
+    <div class="custom-form">
+      <div class="form-group">
+        <label class="form-label">Tradition Name</label>
+        <input class="form-input" id="cName" placeholder="e.g., Midnight Pancakes">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon / Emoji</label>
+        <input class="form-input" id="cIcon" placeholder="e.g., 🥞" maxlength="4">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="cCat">
+          ${Object.entries(CATS).map(([k,v]) => `<option value="${k}">${v.emoji} ${v.label}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="cDesc" placeholder="What does this tradition look like?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pro Tip (optional)</label>
+        <input class="form-input" id="cTip" placeholder="A tip to make it special">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Frequency</label>
+        <select class="form-select" id="cFreq">
+          <option>Daily</option><option>Weekly</option><option>Monthly</option>
+          <option>Annual</option><option>As they happen</option>
+        </select>
+      </div>
+      <button class="form-btn" onclick="addCustom()">🌳 Add to Library</button>
+    </div>
+  `;
+}
+
+function renderInsights() {
+  const sel = allTraditions().filter(t => selected.has(t.id));
+  const n = sel.length;
+  const catCounts = {};
+  Object.keys(CATS).forEach(k => catCounts[k] = 0);
+  sel.forEach(t => { if (catCounts[t.cat] !== undefined) catCounts[t.cat]++; });
+
+  const avgScores = { bond:0, culture:0, fun:0, structure:0 };
+  if (n > 0) {
+    sel.forEach(t => { SCORE_KEYS.forEach(s => avgScores[s.key] += t[s.key]||0); });
+    SCORE_KEYS.forEach(s => avgScores[s.key] = Math.round(avgScores[s.key]/n*20)); // % out of 100
+  }
+
+  const freqCounts = { daily:0, weekly:0, monthly:0, annual:0 };
+  sel.forEach(t => {
+    if (!t.freq) return;
+    const f = t.freq.toLowerCase();
+    if (f.includes("daily")) freqCounts.daily++;
+    else if (f.includes("weekly")) freqCounts.weekly++;
+    else if (f.includes("monthly")) freqCounts.monthly++;
+    else freqCounts.annual++;
+  });
+
+  return `
+    <div class="section-title">Family Insights</div>
+    <div class="section-sub">A snapshot of your traditions plan</div>
+    <div class="stat-cards">
+      <div class="stat-card"><div class="stat-num" style="color:var(--terracotta)">${n}</div><div class="stat-label">Total Traditions</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--forest)">${freqCounts.daily + freqCounts.weekly}</div><div class="stat-label">Regular Rituals</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--gold)">${freqCounts.annual + freqCounts.monthly}</div><div class="stat-label">Seasonal/Annual</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--berry)">${customs.length}</div><div class="stat-label">Custom Created</div></div>
+    </div>
+
+    <div class="section-title" style="font-size:18px">Priority Balance</div>
+    <div class="section-sub">How your traditions score across what matters most</div>
+    <div class="stat-bar-group">
+      ${SCORE_KEYS.map((s,i) => {
+        const colors = ["#E07A5F","#B5485F","#3D7C47","#C17A2F"];
+        return `<div style="margin-bottom:14px">
+          <div class="stat-bar-label"><span style="font-weight:600">${s.label}</span><span>${avgScores[s.key]}%</span></div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:${avgScores[s.key]}%;background:${colors[i]}"></div></div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="section-title" style="font-size:18px">Category Mix</div>
+    <div class="section-sub">Aim for a healthy balance across all four</div>
+    <div class="stat-bar-group">
+      ${Object.entries(CATS).map(([k,v]) => {
+        const pct = n > 0 ? Math.round(catCounts[k]/n*100) : 0;
+        return `<div style="margin-bottom:14px">
+          <div class="stat-bar-label"><span>${v.emoji} ${v.label}</span><span>${catCounts[k]} (${pct}%)</span></div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%;background:${v.color}"></div></div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="quote-box">
+      <div class="quote-box-icon">🌳</div>
+      <p>"A family without traditions is a tree without roots."</p>
+      <cite>— Vietnamese Proverb</cite>
+    </div>
+  `;
+}
+
+// ===== ACTIONS =====
+function switchTab(id) {
+  activeTab = id;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setCat(cat) {
+  activeCat = cat;
+  render();
+}
+
+function toggleSelect(id) {
+  if (selected.has(id)) {
+    selected.delete(id);
+    toast("Removed from plan");
+  } else {
+    selected.add(id);
+    toast("Added to plan ✓");
+  }
+  saveState();
+  render();
+}
+
+function addCustom() {
+  const name = document.getElementById("cName").value.trim();
+  const icon = document.getElementById("cIcon").value.trim() || "🌟";
+  const cat = document.getElementById("cCat").value;
+  const desc = document.getElementById("cDesc").value.trim();
+  const tip = document.getElementById("cTip").value.trim();
+  const freq = document.getElementById("cFreq").value;
+
+  if (!name || !desc) { toast("Please fill in name and description"); return; }
+
+  const id = "custom_" + Date.now();
+  const custom = {
+    id, cat, icon, title: name, desc, tip, ages: "All ages", freq,
+    bond: 3, culture: cat==="cultural"?5:2, fun: 3, structure: 3,
+  };
+  customs.push(custom);
+  selected.add(id);
+  saveState();
+  toast(`"${name}" created ✓`);
+  switchTab("discover");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function startApp() {
+  document.getElementById("splash").classList.add("hide");
+  setTimeout(() => {
+    document.getElementById("splash").style.display = "none";
+    document.getElementById("app").classList.add("show");
+    render();
+  }, 500);
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
